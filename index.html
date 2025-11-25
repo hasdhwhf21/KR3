@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Weather Widget</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- React и ReactDOM с CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel для поддержки JSX в браузере -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: radial-gradient(circle at top, #1f2937 0, #020617 55%);
+        color: #e5e7eb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      .app-container {
+        width: 100%;
+        max-width: 420px;
+        padding: 24px;
+      }
+
+      .card {
+        background: linear-gradient(145deg, #020617, #0f172a);
+        border-radius: 20px;
+        padding: 20px 20px 16px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+
+      .title {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+      }
+
+      .badge {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        color: #9ca3af;
+      }
+
+      .selector-block {
+        margin-bottom: 18px;
+      }
+
+      label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: #9ca3af;
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      select {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        background: rgba(15, 23, 42, 0.85);
+        color: #e5e7eb;
+        font-size: 14px;
+        outline: none;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+      }
+
+      select:focus {
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+      }
+
+      .select-wrapper {
+        position: relative;
+      }
+
+      .select-wrapper::after {
+        content: "▾";
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 10px;
+        pointer-events: none;
+        color: #9ca3af;
+      }
+
+      .weather-main {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .emoji-badge {
+        width: 52px;
+        height: 52px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        background: radial-gradient(circle at 30% 0, #facc15 0, #f97316 40%, #7c2d12 100%);
+        box-shadow: 0 14px 30px rgba(248, 250, 252, 0.12);
+      }
+
+      .city-block {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .city-name {
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .city-sub {
+        font-size: 12px;
+        color: #9ca3af;
+      }
+
+      .temp-block {
+        text-align: right;
+      }
+
+      .temp-value {
+        font-size: 36px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .temp-unit {
+        font-size: 18px;
+        opacity: 0.8;
+      }
+
+      .temp-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        margin-top: 4px;
+      }
+
+      .desc-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        margin-bottom: 8px;
+        color: #cbd5f5;
+      }
+
+      .desc-main {
+        font-weight: 500;
+      }
+
+      .feels-like {
+        font-size: 12px;
+        color: #9ca3af;
+      }
+
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        border-top: 1px dashed rgba(148, 163, 184, 0.4);
+        margin-top: 10px;
+        padding-top: 8px;
+        color: #9ca3af;
+      }
+
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        margin-right: 4px;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .status-ok .dot {
+        background: #22c55e;
+      }
+
+      .status-ok span {
+        color: #bbf7d0;
+      }
+
+      @media (max-width: 480px) {
+        .card {
+          padding: 16px 14px 12px;
+        }
+
+        .temp-value {
+          font-size: 30px;
+        }
+
+        .emoji-badge {
+          width: 46px;
+          height: 46px;
+          font-size: 26px;
+        }
+
+        .title {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState } = React;
+
+      // Моковые данные "погоды" по городам
+      const WEATHER_DATA = {
+        moscow: {
+          name: "Москва",
+          temperature: 12,
+          feelsLike: 8,
+          description: "Облачно",
+          emoji: "☁️",
+        },
+        stpetersburg: {
+          name: "Санкт-Петербург",
+          temperature: 8,
+          feelsLike: 4,
+          description: "Дождь",
+          emoji: "🌧️",
+        },
+        ekaterinburg: {
+          name: "Екатеринбург",
+          temperature: 5,
+          feelsLike: 0,
+          description: "Снег",
+          emoji: "❄️",
+        },
+        novosibirsk: {
+          name: "Новосибирск",
+          temperature: -2,
+          feelsLike: -8,
+          description: "Холодно, ясно",
+          emoji: "🥶",
+        },
+        sochi: {
+          name: "Сочи",
+          temperature: 22,
+          feelsLike: 20,
+          description: "Солнечно",
+          emoji: "☀️",
+        },
+        kazan: {
+          name: "Казань",
+          temperature: 10,
+          feelsLike: 6,
+          description: "Пасмурно",
+          emoji: "🌥️",
+        },
+        yekaterinburg: {
+          name: "Екатеринбург",
+          temperature: 4,
+          feelsLike: -1,
+          description: "Морозно",
+          emoji: "🧊",
+        },
+      };
+
+      // Функция для выбора цвета по температуре
+      function getTemperatureStyles(tempC) {
+        if (tempC < 10) {
+          return {
+            color: "#38bdf8",
+            chipBg: "rgba(56, 189, 248, 0.1)",
+            chipBorder: "rgba(56, 189, 248, 0.5)",
+            label: "Холодно",
+          };
+        } else if (tempC >= 10 && tempC < 15) {
+          return {
+            color: "#22c55e",
+            chipBg: "rgba(34, 197, 94, 0.14)",
+            chipBorder: "rgba(34, 197, 94, 0.5)",
+            label: "Прохладно",
+          };
+        } else if (tempC >= 15 && tempC <= 25) {
+          return {
+            color: "#4ade80",
+            chipBg: "rgba(74, 222, 128, 0.14)",
+            chipBorder: "rgba(74, 222, 128, 0.5)",
+            label: "Комфортно",
+          };
+        } else if (tempC > 25 && tempC <= 30) {
+          return {
+            color: "#fb923c",
+            chipBg: "rgba(248, 171, 104, 0.16)",
+            chipBorder: "rgba(248, 171, 104, 0.7)",
+            label: "Тепло",
+          };
+        } else {
+          return {
+            color: "#f97316",
+            chipBg: "rgba(248, 113, 113, 0.18)",
+            chipBorder: "rgba(248, 113, 113, 0.8)",
+            label: "Жарко",
+          };
+        }
+      }
+
+      // Компонент выбора города
+      function CitySelector({ selectedCity, onChange }) {
+        return (
+          <div className="selector-block">
+            <label htmlFor="city-select">Город</label>
+            <div className="select-wrapper">
+              <select
+                id="city-select"
+                value={selectedCity}
+                onChange={(e) => onChange(e.target.value)}
+              >
+                <option value="moscow">Москва</option>
+                <option value="stpetersburg">Санкт-Петербург</option>
+                <option value="ekaterinburg">Екатеринбург (снег)</option>
+                <option value="novosibirsk">Новосибирск</option>
+                <option value="sochi">Сочи</option>
+                <option value="kazan">Казань</option>
+                <option value="yekaterinburg">Екатеринбург (мороз)</option>
+              </select>
+            </div>
+          </div>
+        );
+      }
+
+      // Компонент отображения погоды
+      function WeatherDisplay({ weather }) {
+        const styles = getTemperatureStyles(weather.temperature);
+
+        const now = new Date();
+        const timeString = now.toLocaleTimeString("ru-RU", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        return (
+          <>
+            <div className="weather-main">
+              <div className="left">
+                <div className="emoji-badge">{weather.emoji}</div>
+                <div className="city-block">
+                  <div className="city-name">{weather.name}</div>
+                  <div className="city-sub">Прогноз по городу</div>
+                </div>
+              </div>
+
+              <div className="temp-block">
+                <div
+                  className="temp-value"
+                  style={{ color: styles.color }}
+                >
+                  {weather.temperature}
+                  <span className="temp-unit">°C</span>
+                </div>
+                <div
+                  className="temp-chip"
+                  style={{
+                    backgroundColor: styles.chipBg,
+                    border: `1px solid ${styles.chipBorder}`,
+                    color: styles.color,
+                  }}
+                >
+                  <span>{styles.label}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="desc-row">
+              <div className="desc-main">{weather.description}</div>
+              <div className="feels-like">
+                Ощущается как: {weather.feelsLike}°C
+              </div>
+            </div>
+
+            <div className="footer">
+              <div>Фиктивные данные (демо-виджет)</div>
+              <div className="status status-ok">
+                <span className="dot" />
+                <span>Обновлено: {timeString}</span>
+              </div>
+            </div>
+          </>
+        );
+      }
+
+      // Главный компонент приложения
+      function App() {
+        const [selectedCity, setSelectedCity] = useState("moscow");
+        const currentWeather = WEATHER_DATA[selectedCity];
+
+        return (
+          <div className="app-container">
+            <div className="card">
+              <div className="header">
+                <div className="title">Weather Widget</div>
+                <div className="badge">React • mock data</div>
+              </div>
+
+              <CitySelector
+                selectedCity={selectedCity}
+                onChange={setSelectedCity}
+              />
+
+              <WeatherDisplay weather={currentWeather} />
+            </div>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
